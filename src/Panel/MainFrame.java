@@ -22,7 +22,7 @@ public class MainFrame extends JFrame {
         tabs.addTab("Sách", pSach);
         tabs.addTab("Độc giả", pDocGia);
         tabs.addTab("Phiếu mượn", pPhieu);
-        // Mỗi lần chuyển tab thì tải lại dữ liệu mới nhất
+
         tabs.addChangeListener(e -> {
             Component c = tabs.getSelectedComponent();
             if (c == pTheLoai) pTheLoai.refresh();

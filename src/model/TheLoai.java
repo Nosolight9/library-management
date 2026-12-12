@@ -24,10 +24,10 @@ public class TheLoai {
     }
 
     public void setTenTheLoai(String TenTheLoai) {
-        if (TenTheLoai == null || TenTheLoai.isEmpty()) {
+        if (TenTheLoai == null || TenTheLoai.isBlank()) {
             throw new IllegalArgumentException("Tên thể loại không được để trống.");
         }
-        this.TenTheLoai = TenTheLoai;
+        this.TenTheLoai = TenTheLoai.trim();
     }
 
     public void setMaTheLoai(int MaTheLoai) {

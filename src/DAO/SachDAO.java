@@ -10,10 +10,6 @@ import java.util.List;
 
 public class SachDAO {
 
-    /**
-     * Hàm hỗ trợ chuyển đổi một dòng dữ liệu từ ResultSet thành đối tượng Sach.
-     * Sử dụng Constructor 2 (đọc từ DB) của lớp Sach.
-     */
     private Sach mapResultSetToSach(ResultSet rs) throws SQLException {
         int maSach = rs.getInt("MaSach");
         String tenSach = rs.getString("TenSach");
@@ -26,9 +22,6 @@ public class SachDAO {
         return new Sach(maSach, tenSach, tacGia, nhaXuatBan, namXuatBan, soLuong, maTheLoai);
     }
 
-    /**
-     * 1. Lấy toàn bộ danh sách sách trong bảng Sach.
-     */
     public List<Sach> getAll() throws SQLException {
         List<Sach> danhSach = new ArrayList<>();
         String sql = "SELECT MaSach, TenSach, TacGia, NhaXuatBan, NamXuatBan, SoLuong, MaTheLoai FROM Sach";
@@ -44,9 +37,7 @@ public class SachDAO {
         return danhSach;
     }
 
-    /**
-     * 2. Tìm một cuốn sách theo mã (MaSach).
-     */
+
     public Sach getById(int maSach) throws SQLException {
         String sql = "SELECT MaSach, TenSach, TacGia, NhaXuatBan, NamXuatBan, SoLuong, MaTheLoai FROM Sach WHERE MaSach = ?";
 

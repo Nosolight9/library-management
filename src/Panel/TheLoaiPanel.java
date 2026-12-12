@@ -70,14 +70,14 @@ public class TheLoaiPanel extends JPanel {
     }
 
     private void them() throws Exception {
-        dao.insert(new TheLoai(0, txtTen.getText().trim(), txtMoTa.getText().trim()));
+        if (!dao.insert(new TheLoai(0, txtTen.getText().trim(), txtMoTa.getText().trim()))) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Thêm thể loại thành công!");
         refresh();
     }
 
     private void sua() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một thể loại trong bảng.");
-        dao.update(new TheLoai(Integer.parseInt(txtMa.getText()), txtTen.getText().trim(), txtMoTa.getText().trim()));
+        if (!dao.update(new TheLoai(Integer.parseInt(txtMa.getText()), txtTen.getText().trim(), txtMoTa.getText().trim()))) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Cập nhật thành công!");
         refresh();
     }
@@ -86,8 +86,9 @@ public class TheLoaiPanel extends JPanel {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một thể loại trong bảng.");
         if (!UI.confirm(this, "Bạn có chắc muốn xóa thể loại này?")) return;
         try {
-            dao.delete(Integer.parseInt(txtMa.getText()));
+            if (!dao.delete(Integer.parseInt(txtMa.getText()))) throw new Exception("Bản ghi không còn tồn tại.");
         } catch (java.sql.SQLException ex) {
+            if (ex.getErrorCode() != 547) throw ex; // lỗi khác (mất kết nối...) thì báo nguyên văn
             throw new Exception("Không thể xóa: thể loại này đang có sách.");
         }
         refresh();

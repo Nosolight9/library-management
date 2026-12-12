@@ -10,6 +10,14 @@ import java.util.List;
 
 public class PhieuMuonDAO {
 
+    // Câu SELECT dùng chung cho getAll / getById / getByDocGia.
+    // SoSachChuaTra = số dòng chi tiết chưa trả, TongChiTiet = tổng số dòng chi tiết.
+    private static final String SELECT_PHIEU =
+            "SELECT pm.MaPhieuMuon, pm.MaDocGia, pm.NgayMuon, pm.HanTra, pm.TrangThai, " +
+            "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon AND ct.NgayTra IS NULL) AS SoSachChuaTra, " +
+            "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon) AS TongChiTiet " +
+            "FROM PhieuMuon pm ";
+
     /**
      * Hàm hỗ trợ chuyển đổi một dòng dữ liệu từ ResultSet thành đối tượng PhieuMuon.
      * Sử dụng Constructor 2 (đọc từ DB) của lớp PhieuMuon.
@@ -20,8 +28,8 @@ public class PhieuMuonDAO {
         LocalDate ngayMuon = rs.getDate("NgayMuon").toLocalDate();
         LocalDate hanTra = rs.getDate("HanTra").toLocalDate();
         
-        // Lấy số lượng sách chưa trả từ cột phụ (subquery) trong câu lệnh SELECT
-        boolean conSachChuaTra = rs.getInt("SoSachChuaTra") > 0;
+        // Phiếu mới chưa có sách nào (TongChiTiet = 0) vẫn là phiếu đang mượn, không phải "Đã trả"
+        boolean conSachChuaTra = rs.getInt("TongChiTiet") == 0 || rs.getInt("SoSachChuaTra") > 0;
 
         return new PhieuMuon(maPhieuMuon, maDocGia, ngayMuon, hanTra, conSachChuaTra);
     }
@@ -32,9 +40,7 @@ public class PhieuMuonDAO {
      */
     public List<PhieuMuon> getAll() throws SQLException {
         List<PhieuMuon> danhSach = new ArrayList<>();
-        String sql = "SELECT pm.MaPhieuMuon, pm.MaDocGia, pm.NgayMuon, pm.HanTra, pm.TrangThai, " +
-                     "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon AND ct.NgayTra IS NULL) AS SoSachChuaTra " +
-                     "FROM PhieuMuon pm";
+        String sql = SELECT_PHIEU;
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -51,9 +57,7 @@ public class PhieuMuonDAO {
      * 2. Tìm một phiếu mượn theo mã (MaPhieuMuon).
      */
     public PhieuMuon getById(int maPhieuMuon) throws SQLException {
-        String sql = "SELECT pm.MaPhieuMuon, pm.MaDocGia, pm.NgayMuon, pm.HanTra, pm.TrangThai, " +
-                     "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon AND ct.NgayTra IS NULL) AS SoSachChuaTra " +
-                     "FROM PhieuMuon pm WHERE pm.MaPhieuMuon = ?";
+        String sql = SELECT_PHIEU + "WHERE pm.MaPhieuMuon = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -136,9 +140,7 @@ public class PhieuMuonDAO {
      */
     public List<model.PhieuMuon> getByDocGia(int maDocGia) throws SQLException {
         List<model.PhieuMuon> danhSach = new ArrayList<>();
-        String sql = "SELECT pm.MaPhieuMuon, pm.MaDocGia, pm.NgayMuon, pm.HanTra, pm.TrangThai, " +
-                     "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon AND ct.NgayTra IS NULL) AS SoSachChuaTra " +
-                     "FROM PhieuMuon pm WHERE pm.MaDocGia = ?";
+        String sql = SELECT_PHIEU + "WHERE pm.MaDocGia = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

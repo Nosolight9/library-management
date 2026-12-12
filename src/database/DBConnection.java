@@ -1,20 +1,14 @@
 package database;
 
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.*;
 
 public final class DBConnection {
+
     private static final String URL =
             "jdbc:sqlserver://localhost:1433;databaseName=QuanLyThuVien;encrypt=true;trustServerCertificate=true;";
     private static final String USERNAME = "sa";
     private static final String PASSWORD = "123456";
 
-    private DBConnection() {
-    }
-
-    /** Hàm các lớp DAO đang gọi: mở kết nối tới SQL Server. */
     public static Connection getConnection() throws SQLException {
         try {
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
@@ -23,8 +17,6 @@ public final class DBConnection {
         }
         return DriverManager.getConnection(URL, USERNAME, PASSWORD);
     }
-
-    // ----- Các hàm kiểm tra kết nối (trước đây nằm trong KetNoi.java) -----
 
     public static Connection DoConnection() {
         try {

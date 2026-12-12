@@ -14,9 +14,6 @@ public class PhieuMuon {
     private LocalDate hanTra;
     private String trangThai;
 
-    /**
-     * CONSTRUCTOR 1: Dùng khi TẠO PHIẾU MƯỢN MỚI (SQL Server tự tăng maPhieuMuon).
-     */
     public PhieuMuon(int maDocGia, LocalDate ngayMuon, LocalDate hanTra) {
         if (maDocGia <= 0) {
             throw new IllegalArgumentException("Mã độc giả phải lớn hơn 0.");
@@ -24,13 +21,9 @@ public class PhieuMuon {
         this.maDocGia = maDocGia;
         setNgayMuon(ngayMuon);
         setHanTraMoi(hanTra);
-        kiemTraTrangThai(true); // Mặc định phiếu mới còn sách chưa trả
+        kiemTraTrangThai(true); 
     }
 
-    /**
-     * CONSTRUCTOR 2: Dùng khi ĐỌC DỮ LIỆU TỪ DATABASE (DAO).
-     * Tham số conSachChuaTra lấy từ truy vấn bảng ChiTietPhieuMuon (COUNT(*) WHERE NgayTra IS NULL > 0).
-     */
     public PhieuMuon(int maPhieuMuon, int maDocGia, LocalDate ngayMuon,
                      LocalDate hanTra, boolean conSachChuaTra) {
         if (maPhieuMuon <= 0) {
@@ -79,7 +72,6 @@ public class PhieuMuon {
         this.ngayMuon = ngayMuon;
     }
 
-    // Dùng khi tạo phiếu mới: Hạn trả phải >= ngày mượn VÀ >= ngày hiện tại
     public void setHanTraMoi(LocalDate hanTra) {
         setHanTraLichSu(hanTra);
         LocalDate today = LocalDate.now();
@@ -88,7 +80,6 @@ public class PhieuMuon {
         }
     }
 
-    // Dùng khi đọc dữ liệu cũ từ DB: Chỉ cần đảm bảo hạn trả >= ngày mượn
     public void setHanTraLichSu(LocalDate hanTra) {
         if (hanTra == null) {
             throw new IllegalArgumentException("Hạn trả không được để trống.");
@@ -99,7 +90,6 @@ public class PhieuMuon {
         this.hanTra = hanTra;
     }
 
-    // Giới hạn chỉ cho phép 3 trạng thái hợp lệ (để private để ép buộc cập nhật qua nghiệp vụ)
     private void setTrangThai(String trangThai) {
         if (trangThai == null ||
             (!trangThai.equals(TRANG_THAI_DANG_MUON) &&
@@ -110,7 +100,6 @@ public class PhieuMuon {
         this.trangThai = trangThai;
     }
 
-    // --- NGHIỆP VỤ TRẠNG THÁI ---
     public String kiemTraTrangThai(boolean conSachChuaTra) {
         if (!conSachChuaTra) {
             setTrangThai(TRANG_THAI_DA_TRA);

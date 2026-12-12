@@ -112,11 +112,18 @@ public class PhieuMuonPanel extends JPanel {
         btnThemSach.addActionListener(e -> UI.safe(this, this::themSach));
         btnTra.addActionListener(e -> UI.safe(this, this::traSach));
         btnXoaDong.addActionListener(e -> UI.safe(this, this::xoaSach));
+
+        txtNgayMuon.setText(LocalDate.now().toString());
+        txtHanTra.setText(LocalDate.now().plusDays(7).toString());
         refresh();
     }
 
     public void refresh() {
         UI.safe(this, () -> {
+            // Nhớ vị trí đang chọn để tải lại xong chọn lại, không bị nhảy về mục đầu
+            int viTriDocGia = cbDocGia.getSelectedIndex();
+            int viTriSach = cbSach.getSelectedIndex();
+
             mapDocGia.clear();
             mapSach.clear();
             cbDocGia.removeAllItems();
@@ -129,8 +136,8 @@ public class PhieuMuonPanel extends JPanel {
                 cbSach.addItem(s);
                 mapSach.put(s.getMaSach(), s.getTenSach());
             }
-            txtNgayMuon.setText(LocalDate.now().toString());
-            txtHanTra.setText(LocalDate.now().plusDays(7).toString());
+            if (viTriDocGia >= 0 && viTriDocGia < cbDocGia.getItemCount()) cbDocGia.setSelectedIndex(viTriDocGia);
+            if (viTriSach >= 0 && viTriSach < cbSach.getItemCount()) cbSach.setSelectedIndex(viTriSach);
             loadPhieu();
         });
     }
@@ -201,8 +208,7 @@ public class PhieuMuonPanel extends JPanel {
     private void xoaPhieu() throws Exception {
         int ma = maPhieuChon();
         if (!UI.confirm(this, "Xóa phiếu " + ma + " và toàn bộ sách trong phiếu?")) return;
-        ctDao.deleteByMaPhieuMuon(ma);
-        pmDao.delete(ma);
+        ctDao.xoaPhieuVaHoanKho(ma);
         loadPhieu();
     }
 
@@ -211,7 +217,7 @@ public class PhieuMuonPanel extends JPanel {
         Sach s = (Sach) cbSach.getSelectedItem();
         if (s == null) throw new Exception("Chưa có sách nào.");
         if (ctDao.getById(ma, s.getMaSach()) != null) throw new Exception("Sách này đã có trong phiếu.");
-        ctDao.insert(new ChiTietPhieuMuon(ma, s.getMaSach(), (int) spSoLuong.getValue(), txtGhiChu.getText()));
+        ctDao.themSachVaoPhieu(new ChiTietPhieuMuon(ma, s.getMaSach(), (int) spSoLuong.getValue(), txtGhiChu.getText()));
         txtGhiChu.setText("");
         taiLaiGiuChon(ma);
     }
@@ -225,8 +231,9 @@ public class PhieuMuonPanel extends JPanel {
     private void traSach() throws Exception {
         int ma = maPhieuChon();
         ChiTietPhieuMuon ct = ctDao.getById(ma, maSachChon());
+        if (ct == null) throw new Exception("Dòng sách này không còn tồn tại.");
         ct.traSachHomNay();
-        ctDao.update(ct);
+        ctDao.traSach(ct);
         taiLaiGiuChon(ma);
     }
 
@@ -234,7 +241,7 @@ public class PhieuMuonPanel extends JPanel {
         int ma = maPhieuChon();
         int maSach = maSachChon();
         if (!UI.confirm(this, "Xóa sách này khỏi phiếu?")) return;
-        ctDao.delete(ma, maSach);
+        ctDao.xoaSachKhoiPhieu(ma, maSach);
         taiLaiGiuChon(ma);
     }
 }

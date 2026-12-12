@@ -12,11 +12,7 @@ public class DocGia {
     private String email;
     private LocalDate ngayDangKy;
 
-    /**
-     * CONSTRUCTOR 1: Dùng khi THÊM ĐỘC GIẢ MỚI.
-     * - Không cần truyền maDocGia (SQL Server tự tăng).
-     * - Tự động lấy ngayDangKy là ngày hiện tại (LocalDate.now()).
-     */
+
     public DocGia(String tenDocGia, LocalDate ngaySinh, String gioiTinh,
                   String diaChi, String soDienThoai, String email) {
         setTenDocGia(tenDocGia);
@@ -28,10 +24,7 @@ public class DocGia {
         setNgayDangKy(LocalDate.now());
     }
 
-    /**
-     * CONSTRUCTOR 2: Dùng khi ĐỌC DỮ LIỆU TỪ DATABASE (DAO).
-     * - Có đầy đủ maDocGia và ngayDangKy từ lịch sử.
-     */
+
     public DocGia(int maDocGia, String tenDocGia, LocalDate ngaySinh, String gioiTinh,
                   String diaChi, String soDienThoai, String email, LocalDate ngayDangKy) {
         if (maDocGia <= 0) {
@@ -125,7 +118,6 @@ public class DocGia {
             throw new IllegalArgumentException("Số điện thoại không được để trống.");
         }
         String sdt = soDienThoai.trim();
-        // Kiểm tra bắt đầu bằng số 0 và có đúng 10 chữ số
         if (!sdt.matches("0\\d{9}")) {
             throw new IllegalArgumentException("Số điện thoại không hợp lệ (phải gồm 10 chữ số và bắt đầu bằng số 0).");
         }
@@ -137,7 +129,6 @@ public class DocGia {
             throw new IllegalArgumentException("Email không được để trống.");
         }
         String mail = email.trim();
-        // Kiểm tra định dạng email cơ bản: ten@tenmien.duoi
         if (!mail.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
             throw new IllegalArgumentException("Email không đúng định dạng (ví dụ: ten@example.com).");
         }

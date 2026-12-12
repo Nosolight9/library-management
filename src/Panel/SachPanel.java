@@ -90,6 +90,7 @@ public class SachPanel extends JPanel {
     private void clearForm() {
         txtMa.setText(""); txtTen.setText(""); txtTacGia.setText("");
         txtNxb.setText(""); txtNam.setText(""); txtSoLuong.setText("");
+        if (cbTheLoai.getItemCount() > 0) cbTheLoai.setSelectedIndex(0);
         table.clearSelection();
     }
 
@@ -107,7 +108,7 @@ public class SachPanel extends JPanel {
     private void them() throws Exception {
         Sach s = new Sach(txtTen.getText(), txtTacGia.getText(), txtNxb.getText(),
                 soNguyen(txtNam, "Năm xuất bản"), soNguyen(txtSoLuong, "Số lượng"), maTheLoaiChon());
-        dao.insert(s);
+        if (!dao.insert(s)) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Thêm sách thành công!");
         refresh();
     }
@@ -116,7 +117,7 @@ public class SachPanel extends JPanel {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một cuốn sách trong bảng.");
         Sach s = new Sach(Integer.parseInt(txtMa.getText()), txtTen.getText(), txtTacGia.getText(), txtNxb.getText(),
                 soNguyen(txtNam, "Năm xuất bản"), soNguyen(txtSoLuong, "Số lượng"), maTheLoaiChon());
-        dao.update(s);
+        if (!dao.update(s)) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Cập nhật thành công!");
         refresh();
     }
@@ -125,8 +126,9 @@ public class SachPanel extends JPanel {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một cuốn sách trong bảng.");
         if (!UI.confirm(this, "Bạn có chắc muốn xóa cuốn sách này?")) return;
         try {
-            dao.delete(Integer.parseInt(txtMa.getText()));
+            if (!dao.delete(Integer.parseInt(txtMa.getText()))) throw new Exception("Bản ghi không còn tồn tại.");
         } catch (java.sql.SQLException ex) {
+            if (ex.getErrorCode() != 547) throw ex; // lỗi khác (mất kết nối...) thì báo nguyên văn
             throw new Exception("Không thể xóa: sách này đã có trong phiếu mượn.");
         }
         refresh();

@@ -112,6 +112,10 @@ public class DocGiaDAO {
 
 
     public List<DocGia> searchByName(String hoTen) throws SQLException {
+        if (hoTen == null) {
+            throw new IllegalArgumentException("Tên độc giả tìm kiếm không được để trống.");
+        }
+
         List<DocGia> danhSach = new ArrayList<>();
         String sql = "SELECT MaDocGia, HoTen, NgaySinh, GioiTinh, DiaChi, SoDienThoai, Email, NgayDangKy FROM DocGia WHERE HoTen LIKE ?";
 

@@ -75,6 +75,7 @@ public class DocGiaPanel extends JPanel {
     private void clearForm() {
         txtMa.setText(""); txtTen.setText(""); txtNgaySinh.setText("");
         txtDiaChi.setText(""); txtSdt.setText(""); txtEmail.setText("");
+        cbGioiTinh.setSelectedIndex(0);
         table.clearSelection();
     }
 
@@ -86,7 +87,7 @@ public class DocGiaPanel extends JPanel {
     private void them() throws Exception {
         DocGia d = new DocGia(txtTen.getText(), ngaySinh(), (String) cbGioiTinh.getSelectedItem(),
                 txtDiaChi.getText(), txtSdt.getText(), txtEmail.getText());
-        dao.insert(d);
+        if (!dao.insert(d)) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Thêm độc giả thành công!");
         refresh();
     }
@@ -94,13 +95,14 @@ public class DocGiaPanel extends JPanel {
     private void sua() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một độc giả trong bảng.");
         DocGia d = dao.getById(Integer.parseInt(txtMa.getText()));
+        if (d == null) throw new Exception("Độc giả này không còn tồn tại.");
         d.setTenDocGia(txtTen.getText());
         d.setNgaySinh(ngaySinh());
         d.setGioiTinh((String) cbGioiTinh.getSelectedItem());
         d.setDiaChi(txtDiaChi.getText());
         d.setSoDienThoai(txtSdt.getText());
         d.setEmail(txtEmail.getText());
-        dao.update(d);
+        if (!dao.update(d)) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Cập nhật thành công!");
         refresh();
     }
@@ -109,8 +111,9 @@ public class DocGiaPanel extends JPanel {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một độc giả trong bảng.");
         if (!UI.confirm(this, "Bạn có chắc muốn xóa độc giả này?")) return;
         try {
-            dao.delete(Integer.parseInt(txtMa.getText()));
+            if (!dao.delete(Integer.parseInt(txtMa.getText()))) throw new Exception("Bản ghi không còn tồn tại.");
         } catch (java.sql.SQLException ex) {
+            if (ex.getErrorCode() != 547) throw ex; // lỗi khác (mất kết nối...) thì báo nguyên văn
             throw new Exception("Không thể xóa: độc giả này đã có phiếu mượn.");
         }
         refresh();

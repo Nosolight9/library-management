@@ -9,10 +9,7 @@ public class ChiTietPhieuMuon {
     private LocalDate ngayTra;
     private String ghiChu;
 
-    /**
-     * CONSTRUCTOR 1: Dùng khi THÊM CHI TIẾT PHIẾU MƯỢN MỚI.
-     * - Mặc định ngayTra là null (chưa trả sách).
-     */
+
     public ChiTietPhieuMuon(int maPhieuMuon, int maSach, int soLuong, String ghiChu) {
         if (maPhieuMuon <= 0) {
             throw new IllegalArgumentException("Mã phiếu mượn phải lớn hơn 0.");
@@ -27,10 +24,6 @@ public class ChiTietPhieuMuon {
         setGhiChu(ghiChu);
     }
 
-    /**
-     * CONSTRUCTOR 2: Dùng khi ĐỌC DỮ LIỆU TỪ DATABASE (DAO).
-     * - Có đầy đủ tất cả các cột (bao gồm ngayTra có thể null hoặc đã có ngày).
-     */
     public ChiTietPhieuMuon(int maPhieuMuon, int maSach, int soLuong,
                             LocalDate ngayTra, String ghiChu) {
         if (maPhieuMuon <= 0) {
@@ -76,7 +69,6 @@ public class ChiTietPhieuMuon {
     }
 
     public void setNgayTra(LocalDate ngayTra) {
-        // Cho phép null vì cột NgayTra trong DB có Allow Nulls
         if (ngayTra != null && ngayTra.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("Ngày trả không được lớn hơn ngày hiện tại (" + LocalDate.now() + ").");
         }
@@ -84,7 +76,6 @@ public class ChiTietPhieuMuon {
     }
 
     public void setGhiChu(String ghiChu) {
-        // Cho phép null vì cột GhiChu trong DB có Allow Nulls
         if (ghiChu == null || ghiChu.isBlank()) {
             this.ghiChu = null;
             return;
@@ -96,19 +87,11 @@ public class ChiTietPhieuMuon {
         this.ghiChu = cleanNote;
     }
 
-    // --- PHƯƠNG THỨC HỖ TRỢ NGHIỆP VỤ ---
-    
-    /**
-     * Kiểm tra đầu sách này trong phiếu đã được trả hay chưa.
-     * Giúp tầng DAO hoặc PhieuMuon xác định biến conSachChuaTra dễ dàng.
-     */
+    /*---Phụ--- */
     public boolean isDaTra() {
         return this.ngayTra != null;
     }
 
-    /**
-     * Đánh dấu trả sách vào ngày hiện tại.
-     */
     public void traSachHomNay() {
         if (isDaTra()) {
             throw new IllegalStateException("Sách này đã được trả trước đó vào ngày " + this.ngayTra + ".");
