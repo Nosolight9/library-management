@@ -16,6 +16,9 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.StringJoiner;
 
 /** Màn hình phiếu mượn: bảng trên = phiếu mượn, bảng dưới = chi tiết (sách) của phiếu đang chọn. */
 public class PhieuMuonPanel extends JPanel {
@@ -24,10 +27,17 @@ public class PhieuMuonPanel extends JPanel {
     private final DocGiaDAO dgDao = new DocGiaDAO();
     private final SachDAO sachDao = new SachDAO();
 
-    private final DefaultTableModel pmModel = UI.tableModel("Mã phiếu", "Mã độc giả", "Ngày mượn", "Hạn trả", "Trạng thái");
+    // Cột 0 của mỗi bảng luôn là mã (phiếu / sách) vì code bên dưới đọc giá trị từ cột 0
+    private final DefaultTableModel pmModel = UI.tableModel(
+            "Mã phiếu", "Mã độc giả", "Tên độc giả", "Sách mượn", "Ngày mượn", "Hạn trả", "Trạng thái");
     private final JTable pmTable = UI.table(pmModel);
-    private final DefaultTableModel ctModel = UI.tableModel("Mã sách", "Số lượng", "Ngày trả", "Ghi chú");
+    private final DefaultTableModel ctModel = UI.tableModel(
+            "Mã sách", "Tên sách", "Số lượng", "Ngày trả", "Ghi chú");
     private final JTable ctTable = UI.table(ctModel);
+
+    // Tra cứu nhanh mã -> tên (nạp lại mỗi lần refresh)
+    private final Map<Integer, String> mapDocGia = new HashMap<>();
+    private final Map<Integer, String> mapSach = new HashMap<>();
 
     private final JComboBox<DocGia> cbDocGia = new JComboBox<>();
     private final JTextField txtNgayMuon = new JTextField(10), txtHanTra = new JTextField(10);
@@ -85,6 +95,14 @@ public class PhieuMuonPanel extends JPanel {
         split.setResizeWeight(0.5);
         add(split, BorderLayout.CENTER);
 
+        // Chỉnh độ rộng cột cho dễ nhìn (cột "Sách mượn" và "Tên sách" rộng hơn)
+        pmTable.getColumnModel().getColumn(0).setPreferredWidth(70);
+        pmTable.getColumnModel().getColumn(1).setPreferredWidth(80);
+        pmTable.getColumnModel().getColumn(2).setPreferredWidth(150);
+        pmTable.getColumnModel().getColumn(3).setPreferredWidth(320);
+        ctTable.getColumnModel().getColumn(0).setPreferredWidth(70);
+        ctTable.getColumnModel().getColumn(1).setPreferredWidth(300);
+
         pmTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) UI.safe(this, this::loadChiTiet);
         });
@@ -99,10 +117,18 @@ public class PhieuMuonPanel extends JPanel {
 
     public void refresh() {
         UI.safe(this, () -> {
+            mapDocGia.clear();
+            mapSach.clear();
             cbDocGia.removeAllItems();
-            for (DocGia d : dgDao.getAll()) cbDocGia.addItem(d);
+            for (DocGia d : dgDao.getAll()) {
+                cbDocGia.addItem(d);
+                mapDocGia.put(d.getMaDocGia(), d.getTenDocGia());
+            }
             cbSach.removeAllItems();
-            for (Sach s : sachDao.getAll()) cbSach.addItem(s);
+            for (Sach s : sachDao.getAll()) {
+                cbSach.addItem(s);
+                mapSach.put(s.getMaSach(), s.getTenSach());
+            }
             txtNgayMuon.setText(LocalDate.now().toString());
             txtHanTra.setText(LocalDate.now().plusDays(7).toString());
             loadPhieu();
@@ -112,8 +138,19 @@ public class PhieuMuonPanel extends JPanel {
     private void loadPhieu() throws Exception {
         pmModel.setRowCount(0);
         ctModel.setRowCount(0);
-        for (PhieuMuon p : pmDao.getAll())
-            pmModel.addRow(new Object[]{p.getMaPhieuMuon(), p.getMaDocGia(), p.getNgayMuon(), p.getHanTra(), p.getTrangThai()});
+        for (PhieuMuon p : pmDao.getAll()) {
+            // Ghép tên các sách của phiếu: "Java cơ bản (x2), Cấu trúc dữ liệu (x1)"
+            StringJoiner sj = new StringJoiner(", ");
+            for (ChiTietPhieuMuon c : ctDao.getByMaPhieuMuon(p.getMaPhieuMuon()))
+                sj.add(mapSach.getOrDefault(c.getMaSach(), "?") + " (x" + c.getSoLuong() + ")");
+
+            pmModel.addRow(new Object[]{
+                    p.getMaPhieuMuon(),
+                    p.getMaDocGia(),
+                    mapDocGia.getOrDefault(p.getMaDocGia(), "?"),
+                    sj.toString(),
+                    p.getNgayMuon(), p.getHanTra(), p.getTrangThai()});
+        }
     }
 
     private void loadChiTiet() throws Exception {
@@ -121,7 +158,10 @@ public class PhieuMuonPanel extends JPanel {
         int r = pmTable.getSelectedRow();
         if (r < 0) return;
         for (ChiTietPhieuMuon c : ctDao.getByMaPhieuMuon((int) pmModel.getValueAt(r, 0)))
-            ctModel.addRow(new Object[]{c.getMaSach(), c.getSoLuong(), c.getNgayTra(), c.getGhiChu()});
+            ctModel.addRow(new Object[]{
+                    c.getMaSach(),
+                    mapSach.getOrDefault(c.getMaSach(), "?"),
+                    c.getSoLuong(), c.getNgayTra(), c.getGhiChu()});
     }
 
     private int maPhieuChon() throws Exception {

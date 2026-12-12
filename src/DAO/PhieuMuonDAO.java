@@ -134,8 +134,8 @@ public class PhieuMuonDAO {
     /**
      * 6. Tìm danh sách phiếu mượn theo mã độc giả (MaDocGia).
      */
-    public List<PhieuMuon> getByDocGia(int maDocGia) throws SQLException {
-        List<PhieuMuon> danhSach = new ArrayList<>();
+    public List<model.PhieuMuon> getByDocGia(int maDocGia) throws SQLException {
+        List<model.PhieuMuon> danhSach = new ArrayList<>();
         String sql = "SELECT pm.MaPhieuMuon, pm.MaDocGia, pm.NgayMuon, pm.HanTra, pm.TrangThai, " +
                      "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon AND ct.NgayTra IS NULL) AS SoSachChuaTra " +
                      "FROM PhieuMuon pm WHERE pm.MaDocGia = ?";

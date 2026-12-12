@@ -1,9 +1,8 @@
 package DAO;
 
 import database.DBConnection;
-import model.ChiTietPhieuMuon;
 
-import java.sql.Connection;
+import model.ChiTietPhieuMuon;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
