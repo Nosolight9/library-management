@@ -55,9 +55,7 @@ public class SachDAO {
         return null;
     }
 
-    /**
-     * 3. Thêm sách mới (không truyền MaSach vì SQL Server tự tăng IDENTITY).
-     */
+
     public boolean insert(Sach sach) throws SQLException {
         String sql = "INSERT INTO Sach (TenSach, TacGia, NhaXuatBan, NamXuatBan, SoLuong, MaTheLoai) VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -75,9 +73,6 @@ public class SachDAO {
         }
     }
 
-    /**
-     * 4. Cập nhật thông tin sách dựa vào MaSach.
-     */
     public boolean update(Sach sach) throws SQLException {
         String sql = "UPDATE Sach SET TenSach = ?, TacGia = ?, NhaXuatBan = ?, NamXuatBan = ?, SoLuong = ?, MaTheLoai = ? WHERE MaSach = ?";
 
@@ -96,10 +91,6 @@ public class SachDAO {
         }
     }
 
-    /**
-     * 5. Xóa sách theo MaSach.
-     * Lưu ý: Nếu sách đã tồn tại trong ChiTietPhieuMuon, SQL Server sẽ ném SQLException (vi phạm Foreign Key).
-     */
     public boolean delete(int maSach) throws SQLException {
         String sql = "DELETE FROM Sach WHERE MaSach = ?";
 
@@ -112,9 +103,6 @@ public class SachDAO {
         }
     }
 
-    /**
-     * 6. Tìm kiếm gần đúng sách theo tên (LIKE).
-     */
     public List<Sach> searchByName(String tenSach) throws SQLException {
         if (tenSach == null) {
             throw new IllegalArgumentException("Tên sách tìm kiếm không được để trống.");

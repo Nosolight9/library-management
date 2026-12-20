@@ -10,7 +10,7 @@ public class DocGiaDAO {
 
     private DocGia mapResultSetToDocGia(ResultSet rs) throws SQLException {
         int maDocGia = rs.getInt("MaDocGia");
-        String hoTen = rs.getString("HoTen"); // Khớp với tên cột HoTen trong SQL Server
+        String hoTen = rs.getString("HoTen");
         
         Date sqlNgaySinh = rs.getDate("NgaySinh");
         LocalDate ngaySinh = (sqlNgaySinh != null) ? sqlNgaySinh.toLocalDate() : null;

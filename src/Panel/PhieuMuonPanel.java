@@ -95,7 +95,7 @@ public class PhieuMuonPanel extends JPanel {
         split.setResizeWeight(0.5);
         add(split, BorderLayout.CENTER);
 
-        // Chỉnh độ rộng cột cho dễ nhìn (cột "Sách mượn" và "Tên sách" rộng hơn)
+        // Chỉnh độ rộng cột cho dễ nhìn
         pmTable.getColumnModel().getColumn(0).setPreferredWidth(70);
         pmTable.getColumnModel().getColumn(1).setPreferredWidth(80);
         pmTable.getColumnModel().getColumn(2).setPreferredWidth(150);
@@ -103,6 +103,7 @@ public class PhieuMuonPanel extends JPanel {
         ctTable.getColumnModel().getColumn(0).setPreferredWidth(70);
         ctTable.getColumnModel().getColumn(1).setPreferredWidth(300);
 
+        //Chọn phiếu mượn ở bảng trên thì tải chi tiết xuống bảng dưới
         pmTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) UI.safe(this, this::loadChiTiet);
         });
@@ -146,7 +147,7 @@ public class PhieuMuonPanel extends JPanel {
         pmModel.setRowCount(0);
         ctModel.setRowCount(0);
         for (PhieuMuon p : pmDao.getAll()) {
-            // Ghép tên các sách của phiếu: "Java cơ bản (x2), Cấu trúc dữ liệu (x1)"
+            // Ghép tên các sách của phiếu
             StringJoiner sj = new StringJoiner(", ");
             for (ChiTietPhieuMuon c : ctDao.getByMaPhieuMuon(p.getMaPhieuMuon()))
                 sj.add(mapSach.getOrDefault(c.getMaSach(), "?") + " (x" + c.getSoLuong() + ")");

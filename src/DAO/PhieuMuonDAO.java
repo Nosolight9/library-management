@@ -18,10 +18,6 @@ public class PhieuMuonDAO {
             "(SELECT COUNT(*) FROM ChiTietPhieuMuon ct WHERE ct.MaPhieuMuon = pm.MaPhieuMuon) AS TongChiTiet " +
             "FROM PhieuMuon pm ";
 
-    /**
-     * Hàm hỗ trợ chuyển đổi một dòng dữ liệu từ ResultSet thành đối tượng PhieuMuon.
-     * Sử dụng Constructor 2 (đọc từ DB) của lớp PhieuMuon.
-     */
     private PhieuMuon mapResultSetToPhieuMuon(ResultSet rs) throws SQLException {
         int maPhieuMuon = rs.getInt("MaPhieuMuon");
         int maDocGia = rs.getInt("MaDocGia");
@@ -34,10 +30,6 @@ public class PhieuMuonDAO {
         return new PhieuMuon(maPhieuMuon, maDocGia, ngayMuon, hanTra, conSachChuaTra);
     }
 
-    /**
-     * 1. Lấy toàn bộ danh sách phiếu mượn trong bảng PhieuMuon.
-     * Kèm theo đếm số sách chưa trả (NgayTra IS NULL) từ bảng ChiTietPhieuMuon để khớp Constructor 2.
-     */
     public List<PhieuMuon> getAll() throws SQLException {
         List<PhieuMuon> danhSach = new ArrayList<>();
         String sql = SELECT_PHIEU;
@@ -53,9 +45,7 @@ public class PhieuMuonDAO {
         return danhSach;
     }
 
-    /**
-     * 2. Tìm một phiếu mượn theo mã (MaPhieuMuon).
-     */
+
     public PhieuMuon getById(int maPhieuMuon) throws SQLException {
         String sql = SELECT_PHIEU + "WHERE pm.MaPhieuMuon = ?";
 
@@ -73,10 +63,6 @@ public class PhieuMuonDAO {
         return null;
     }
 
-    /**
-     * 3. Thêm phiếu mượn mới (không truyền MaPhieuMuon vì SQL Server tự tăng IDENTITY).
-     * Trả về MaPhieuMuon vừa được sinh ra (hoặc -1 nếu thất bại) để tiện thêm tiếp ChiTietPhieuMuon.
-     */
     public int insert(PhieuMuon phieuMuon) throws SQLException {
         String sql = "INSERT INTO PhieuMuon (MaDocGia, NgayMuon, HanTra, TrangThai) VALUES (?, ?, ?, ?)";
 
