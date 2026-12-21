@@ -2,6 +2,7 @@ package database;
 
 import java.sql.*;
 
+// Thông tin và hàm kết nối SQL Server
 public final class DBConnection {
 
     private static final String URL =
@@ -9,6 +10,7 @@ public final class DBConnection {
     private static final String USERNAME = "sa";
     private static final String PASSWORD = "123456";
 
+    // Mở kết nối mới tới CSDL
     public static Connection getConnection() throws SQLException {
         try {
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
@@ -18,6 +20,7 @@ public final class DBConnection {
         return DriverManager.getConnection(URL, USERNAME, PASSWORD);
     }
 
+    // Kết nối và in kết quả ra màn hình
     public static Connection DoConnection() {
         try {
             Connection cNT = getConnection();
@@ -30,6 +33,7 @@ public final class DBConnection {
         }
     }
 
+    // Đóng kết nối
     public static void DisConnection(Connection cNT) {
         try {
             if (cNT != null) {
@@ -41,6 +45,7 @@ public final class DBConnection {
         }
     }
 
+    // In thông tin CSDL
     public static void printInfo(Connection cNT) {
         if (cNT != null) {
             try {

@@ -8,22 +8,24 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+// DAO của bảng ChiTietPhieuMuon
 public class ChiTietPhieuMuonDAO {
 
+    // Đổi 1 dòng kết quả thành đối tượng
     private ChiTietPhieuMuon mapResultSetToChiTiet(ResultSet rs) throws SQLException {
         int maPhieuMuon = rs.getInt("MaPhieuMuon");
         int maSach = rs.getInt("MaSach");
         int soLuong = rs.getInt("SoLuong");
-        
+
         Date sqlNgayTra = rs.getDate("NgayTra");
         LocalDate ngayTra = (sqlNgayTra != null) ? sqlNgayTra.toLocalDate() : null;
-        
-        String ghiChu = rs.getString("GhiChu"); // Cho phép Null
+
+        String ghiChu = rs.getString("GhiChu");
 
         return new ChiTietPhieuMuon(maPhieuMuon, maSach, soLuong, ngayTra, ghiChu);
     }
 
-
+    // Lấy tất cả chi tiết
     public List<ChiTietPhieuMuon> getAll() throws SQLException {
         List<ChiTietPhieuMuon> danhSach = new ArrayList<>();
         String sql = "SELECT MaPhieuMuon, MaSach, SoLuong, NgayTra, GhiChu FROM ChiTietPhieuMuon";
@@ -39,6 +41,7 @@ public class ChiTietPhieuMuonDAO {
         return danhSach;
     }
 
+    // Lấy 1 chi tiết theo mã phiếu và mã sách
     public ChiTietPhieuMuon getById(int maPhieuMuon, int maSach) throws SQLException {
         String sql = "SELECT MaPhieuMuon, MaSach, SoLuong, NgayTra, GhiChu FROM ChiTietPhieuMuon WHERE MaPhieuMuon = ? AND MaSach = ?";
 
@@ -57,6 +60,7 @@ public class ChiTietPhieuMuonDAO {
         return null;
     }
 
+    // Lấy các chi tiết của 1 phiếu
     public List<ChiTietPhieuMuon> getByMaPhieuMuon(int maPhieuMuon) throws SQLException {
         List<ChiTietPhieuMuon> danhSach = new ArrayList<>();
         String sql = "SELECT MaPhieuMuon, MaSach, SoLuong, NgayTra, GhiChu FROM ChiTietPhieuMuon WHERE MaPhieuMuon = ?";
@@ -75,6 +79,7 @@ public class ChiTietPhieuMuonDAO {
         return danhSach;
     }
 
+    // Thêm chi tiết (không đổi kho)
     public boolean insert(ChiTietPhieuMuon ct) throws SQLException {
         String sql = "INSERT INTO ChiTietPhieuMuon (MaPhieuMuon, MaSach, SoLuong, NgayTra, GhiChu) VALUES (?, ?, ?, ?, ?)";
 
@@ -101,7 +106,7 @@ public class ChiTietPhieuMuonDAO {
         }
     }
 
-
+    // Sửa chi tiết
     public boolean update(ChiTietPhieuMuon ct) throws SQLException {
         String sql = "UPDATE ChiTietPhieuMuon SET SoLuong = ?, NgayTra = ?, GhiChu = ? WHERE MaPhieuMuon = ? AND MaSach = ?";
 
@@ -129,7 +134,7 @@ public class ChiTietPhieuMuonDAO {
         }
     }
 
-
+    // Xóa 1 chi tiết
     public boolean delete(int maPhieuMuon, int maSach) throws SQLException {
         String sql = "DELETE FROM ChiTietPhieuMuon WHERE MaPhieuMuon = ? AND MaSach = ?";
 
@@ -143,7 +148,7 @@ public class ChiTietPhieuMuonDAO {
         }
     }
 
-
+    // Xóa mọi chi tiết của 1 phiếu
     public boolean deleteByMaPhieuMuon(int maPhieuMuon) throws SQLException {
         String sql = "DELETE FROM ChiTietPhieuMuon WHERE MaPhieuMuon = ?";
 
@@ -156,20 +161,18 @@ public class ChiTietPhieuMuonDAO {
         }
     }
 
-    // ================== CÁC THAO TÁC CÓ CẬP NHẬT KHO SÁCH ==================
-    // Mỗi thao tác chạy trong 1 transaction: có lỗi thì hoàn tác tất cả, không bị làm dở.
-
-    // Câu SQL hoàn kho: cộng lại số lượng của các dòng CHƯA TRẢ vào bảng Sach
+    // Câu SQL cộng lại kho cho sách chưa trả
     private static final String HOAN_KHO_SQL =
             "UPDATE s SET s.SoLuong = s.SoLuong + ct.SoLuong " +
             "FROM Sach s JOIN ChiTietPhieuMuon ct ON s.MaSach = ct.MaSach " +
             "WHERE ct.MaPhieuMuon = ? AND ct.NgayTra IS NULL";
 
-    /** Một nhóm câu lệnh chạy trên cùng 1 connection. */
+    // Một nhóm lệnh chạy chung 1 kết nối
     private interface Buoc {
         void chay(Connection conn) throws SQLException;
     }
 
+    // Chạy trong transaction, lỗi thì hoàn tác
     private void chayTrongTransaction(Buoc buoc) throws SQLException {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
@@ -183,7 +186,7 @@ public class ChiTietPhieuMuonDAO {
         }
     }
 
-    /** Chạy 1 câu INSERT/UPDATE/DELETE chỉ có tham số kiểu int, trả về số dòng bị ảnh hưởng. */
+    // Chạy lệnh SQL chỉ có tham số int
     private int chayLenh(Connection conn, String sql, int... thamSo) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (int i = 0; i < thamSo.length; i++) {
@@ -193,13 +196,13 @@ public class ChiTietPhieuMuonDAO {
         }
     }
 
-    /** Cộng (thayDoi > 0) hoặc trừ (thayDoi < 0) kho. Trừ quá số còn lại thì trả về false. */
+    // Cộng/trừ kho, trừ quá số còn lại thì trả false
     private boolean capNhatKho(Connection conn, int maSach, int thayDoi) throws SQLException {
         String sql = "UPDATE Sach SET SoLuong = SoLuong + ? WHERE MaSach = ? AND SoLuong + ? >= 0";
         return chayLenh(conn, sql, thayDoi, maSach, thayDoi) > 0;
     }
 
-    /** Thêm sách vào phiếu và trừ kho. Không đủ sách thì không thêm gì cả. */
+    // Thêm sách vào phiếu và trừ kho
     public void themSachVaoPhieu(ChiTietPhieuMuon ct) throws SQLException {
         chayTrongTransaction(conn -> {
             if (!capNhatKho(conn, ct.getMaSach(), -ct.getSoLuong())) {
@@ -210,13 +213,13 @@ public class ChiTietPhieuMuonDAO {
                 ps.setInt(1, ct.getMaPhieuMuon());
                 ps.setInt(2, ct.getMaSach());
                 ps.setInt(3, ct.getSoLuong());
-                ps.setString(4, ct.getGhiChu()); // null thì lưu NULL
+                ps.setString(4, ct.getGhiChu());
                 ps.executeUpdate();
             }
         });
     }
 
-    /** Ghi ngày trả (lấy từ ct) và cộng lại kho. */
+    // Ghi ngày trả và cộng lại kho
     public void traSach(ChiTietPhieuMuon ct) throws SQLException {
         chayTrongTransaction(conn -> {
             String sql = "UPDATE ChiTietPhieuMuon SET NgayTra = ? WHERE MaPhieuMuon = ? AND MaSach = ? AND NgayTra IS NULL";
@@ -232,7 +235,7 @@ public class ChiTietPhieuMuonDAO {
         });
     }
 
-    /** Xóa 1 sách khỏi phiếu. Nếu sách chưa trả thì hoàn kho. */
+    // Xóa sách khỏi phiếu, hoàn kho nếu chưa trả
     public void xoaSachKhoiPhieu(int maPhieuMuon, int maSach) throws SQLException {
         chayTrongTransaction(conn -> {
             chayLenh(conn, HOAN_KHO_SQL + " AND ct.MaSach = ?", maPhieuMuon, maSach);
@@ -240,7 +243,7 @@ public class ChiTietPhieuMuonDAO {
         });
     }
 
-    /** Xóa cả phiếu: hoàn kho các sách chưa trả, xóa chi tiết, rồi xóa phiếu. */
+    // Xóa cả phiếu và hoàn kho
     public void xoaPhieuVaHoanKho(int maPhieuMuon) throws SQLException {
         chayTrongTransaction(conn -> {
             chayLenh(conn, HOAN_KHO_SQL, maPhieuMuon);

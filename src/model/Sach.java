@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDate;
 
+// Sách trong thư viện
 public class Sach {
     private int maSach;
     private String tenSach;
@@ -11,6 +12,7 @@ public class Sach {
     private int soLuong;
     private int maTheLoai;
 
+    // Tạo sách mới
     public Sach(String tenSach, String tacGia, String nhaXuatBan,
                 int namXuatBan, int soLuong, int maTheLoai) {
         setTenSach(tenSach);
@@ -21,6 +23,7 @@ public class Sach {
         setMaTheLoai(maTheLoai);
     }
 
+    // Tạo từ dữ liệu CSDL
     public Sach(int maSach, String tenSach, String tacGia, String nhaXuatBan,
                 int namXuatBan, int soLuong, int maTheLoai) {
         if (maSach <= 0) {
@@ -35,7 +38,6 @@ public class Sach {
         setMaTheLoai(maTheLoai);
     }
 
-    // --- GETTERS ---
     public int getMaSach() {
         return this.maSach;
     }
@@ -64,7 +66,6 @@ public class Sach {
         return this.maTheLoai;
     }
 
-    // --- SETTERS ---
     public void setTenSach(String tenSach) {
         if (tenSach == null || tenSach.isBlank()) {
             throw new IllegalArgumentException("Tên sách không được để trống.");

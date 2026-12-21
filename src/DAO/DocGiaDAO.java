@@ -6,26 +6,29 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+// DAO của bảng DocGia
 public class DocGiaDAO {
 
+    // Đổi 1 dòng kết quả thành đối tượng DocGia
     private DocGia mapResultSetToDocGia(ResultSet rs) throws SQLException {
         int maDocGia = rs.getInt("MaDocGia");
         String hoTen = rs.getString("HoTen");
-        
+
         Date sqlNgaySinh = rs.getDate("NgaySinh");
         LocalDate ngaySinh = (sqlNgaySinh != null) ? sqlNgaySinh.toLocalDate() : null;
-        
+
         String gioiTinh = rs.getString("GioiTinh");
         String diaChi = rs.getString("DiaChi");
         String soDienThoai = rs.getString("SoDienThoai");
         String email = rs.getString("Email");
-        
+
         Date sqlNgayDangKy = rs.getDate("NgayDangKy");
         LocalDate ngayDangKy = (sqlNgayDangKy != null) ? sqlNgayDangKy.toLocalDate() : null;
 
         return new DocGia(maDocGia, hoTen, ngaySinh, gioiTinh, diaChi, soDienThoai, email, ngayDangKy);
     }
 
+    // Lấy tất cả độc giả
     public List<DocGia> getAll() throws SQLException {
         List<DocGia> danhSach = new ArrayList<>();
         String sql = "SELECT MaDocGia, HoTen, NgaySinh, GioiTinh, DiaChi, SoDienThoai, Email, NgayDangKy FROM DocGia";
@@ -41,7 +44,7 @@ public class DocGiaDAO {
         return danhSach;
     }
 
-
+    // Lấy độc giả theo mã
     public DocGia getById(int maDocGia) throws SQLException {
         String sql = "SELECT MaDocGia, HoTen, NgaySinh, GioiTinh, DiaChi, SoDienThoai, Email, NgayDangKy FROM DocGia WHERE MaDocGia = ?";
 
@@ -59,7 +62,7 @@ public class DocGiaDAO {
         return null;
     }
 
-
+    // Thêm độc giả
     public boolean insert(DocGia docGia) throws SQLException {
         String sql = "INSERT INTO DocGia (HoTen, NgaySinh, GioiTinh, DiaChi, SoDienThoai, Email, NgayDangKy) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
@@ -78,7 +81,7 @@ public class DocGiaDAO {
         }
     }
 
-
+    // Sửa độc giả
     public boolean update(DocGia docGia) throws SQLException {
         String sql = "UPDATE DocGia SET HoTen = ?, NgaySinh = ?, GioiTinh = ?, DiaChi = ?, SoDienThoai = ?, Email = ? WHERE MaDocGia = ?";
 
@@ -97,7 +100,7 @@ public class DocGiaDAO {
         }
     }
 
-
+    // Xóa độc giả
     public boolean delete(int maDocGia) throws SQLException {
         String sql = "DELETE FROM DocGia WHERE MaDocGia = ?";
 
@@ -110,7 +113,7 @@ public class DocGiaDAO {
         }
     }
 
-
+    // Tìm độc giả theo tên
     public List<DocGia> searchByName(String hoTen) throws SQLException {
         if (hoTen == null) {
             throw new IllegalArgumentException("Tên độc giả tìm kiếm không được để trống.");

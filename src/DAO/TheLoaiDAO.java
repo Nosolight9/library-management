@@ -7,17 +7,19 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+// DAO của bảng TheLoai
 public class TheLoaiDAO {
 
+    // Đổi 1 dòng kết quả thành đối tượng TheLoai
     private TheLoai mapResultSetToTheLoai(ResultSet rs) throws SQLException {
         int maTheLoai = rs.getInt("MaTheLoai");
         String tenTheLoai = rs.getString("TenTheLoai");
-        String moTa = rs.getString("MoTa"); // Cho phép Null[cite: 1]
+        String moTa = rs.getString("MoTa");
 
         return new TheLoai(maTheLoai, tenTheLoai, moTa);
     }
 
-
+    // Lấy tất cả thể loại
     public List<TheLoai> getAll() throws SQLException {
         List<TheLoai> danhSach = new ArrayList<>();
         String sql = "SELECT MaTheLoai, TenTheLoai, MoTa FROM TheLoai";
@@ -33,7 +35,7 @@ public class TheLoaiDAO {
         return danhSach;
     }
 
-
+    // Lấy thể loại theo mã
     public TheLoai getById(int maTheLoai) throws SQLException {
         String sql = "SELECT MaTheLoai, TenTheLoai, MoTa FROM TheLoai WHERE MaTheLoai = ?";
 
@@ -51,6 +53,7 @@ public class TheLoaiDAO {
         return null;
     }
 
+    // Thêm thể loại (mô tả rỗng thì lưu NULL)
     public boolean insert(TheLoai theLoai) throws SQLException {
         String sql = "INSERT INTO TheLoai (TenTheLoai, MoTa) VALUES (?, ?)";
 
@@ -58,8 +61,7 @@ public class TheLoaiDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, theLoai.getTenTheLoai());
-            
-            // Xử lý giá trị NULL cho cột MoTa (Allow Nulls)[cite: 1]
+
             if (theLoai.getMoTa() != null && !theLoai.getMoTa().trim().isEmpty()) {
                 ps.setString(2, theLoai.getMoTa());
             } else {
@@ -70,6 +72,7 @@ public class TheLoaiDAO {
         }
     }
 
+    // Sửa thể loại
     public boolean update(TheLoai theLoai) throws SQLException {
         String sql = "UPDATE TheLoai SET TenTheLoai = ?, MoTa = ? WHERE MaTheLoai = ?";
 
@@ -90,6 +93,7 @@ public class TheLoaiDAO {
         }
     }
 
+    // Xóa thể loại
     public boolean delete(int maTheLoai) throws SQLException {
         String sql = "DELETE FROM TheLoai WHERE MaTheLoai = ?";
 
@@ -102,6 +106,7 @@ public class TheLoaiDAO {
         }
     }
 
+    // Tìm thể loại theo tên
     public List<TheLoai> searchByName(String tenTheLoai) throws SQLException {
         if (tenTheLoai == null) {
             throw new IllegalArgumentException("Tên thể loại tìm kiếm không được để trống.");

@@ -4,35 +4,39 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
-/** Các hàm tiện ích dùng chung cho các màn hình. */
+// Hàm tiện ích dùng chung cho các màn hình
 public class UI {
     public interface Action { void run() throws Exception; }
 
-    /** Chạy một hành động, nếu lỗi thì hiện hộp thoại báo lỗi. */
+    // Chạy hành động, lỗi thì hiện hộp thoại
     public static void safe(Component parent, Action a) {
         try { a.run(); } catch (Exception e) { error(parent, e); }
     }
 
+    // Tạo bảng chỉ xem, không cho sửa ô
     public static DefaultTableModel tableModel(String... cols) {
         return new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
     }
 
+    // Hiện thông báo lỗi
     public static void error(Component p, Exception e) {
         String msg = e.getMessage() == null ? e.toString() : e.getMessage();
         JOptionPane.showMessageDialog(p, msg, "Lỗi", JOptionPane.ERROR_MESSAGE);
     }
 
+    // Hiện thông báo thường
     public static void info(Component p, String msg) {
         JOptionPane.showMessageDialog(p, msg, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    // Hỏi Có/Không
     public static boolean confirm(Component p, String msg) {
         return JOptionPane.showConfirmDialog(p, msg, "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
-    /** Form nhập liệu: mỗi dòng gồm nhãn + ô nhập. */
+    // Form nhập liệu: nhãn + ô nhập
     public static JPanel form(String[] labels, JComponent[] comps) {
         JPanel p = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -46,12 +50,14 @@ public class UI {
         return p;
     }
 
+    // Hàng nút bấm
     public static JPanel buttons(JButton... bs) {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
         for (JButton b : bs) p.add(b);
         return p;
     }
 
+    // Tạo bảng chọn 1 dòng
     public static JTable table(javax.swing.table.TableModel m) {
         JTable t = new JTable(m);
         t.setRowHeight(24);

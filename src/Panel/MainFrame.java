@@ -3,7 +3,7 @@ package Panel;
 import javax.swing.*;
 import java.awt.*;
 
-/** Cửa sổ chính - chạy file này để mở chương trình. */
+// Cửa sổ chính, chạy file này để mở chương trình
 public class MainFrame extends JFrame {
     public MainFrame() {
         super("Quản Lý Thư Viện");
@@ -33,6 +33,7 @@ public class MainFrame extends JFrame {
         add(tabs);
     }
 
+    // Điểm bắt đầu chương trình
     public static void main(String[] args) {
         try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); } catch (Exception ignored) { }
         SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));

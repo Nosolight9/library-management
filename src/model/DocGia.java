@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDate;
 
+// Độc giả của thư viện
 public class DocGia {
     private int maDocGia;
     private String tenDocGia;
@@ -12,7 +13,7 @@ public class DocGia {
     private String email;
     private LocalDate ngayDangKy;
 
-
+    // Tạo độc giả mới (ngày đăng ký là hôm nay)
     public DocGia(String tenDocGia, LocalDate ngaySinh, String gioiTinh,
                   String diaChi, String soDienThoai, String email) {
         setTenDocGia(tenDocGia);
@@ -24,7 +25,7 @@ public class DocGia {
         setNgayDangKy(LocalDate.now());
     }
 
-
+    // Tạo từ dữ liệu CSDL
     public DocGia(int maDocGia, String tenDocGia, LocalDate ngaySinh, String gioiTinh,
                   String diaChi, String soDienThoai, String email, LocalDate ngayDangKy) {
         if (maDocGia <= 0) {
@@ -40,7 +41,6 @@ public class DocGia {
         setNgayDangKy(ngayDangKy);
     }
 
-    // --- GETTERS ---
     public int getMaDocGia() {
         return this.maDocGia;
     }
@@ -73,7 +73,6 @@ public class DocGia {
         return this.ngayDangKy;
     }
 
-    // --- SETTERS ---
     public void setTenDocGia(String tenDocGia) {
         if (tenDocGia == null || tenDocGia.isBlank()) {
             throw new IllegalArgumentException("Tên độc giả không được để trống.");

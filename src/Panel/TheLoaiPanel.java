@@ -9,6 +9,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
+// Màn hình quản lý thể loại
 public class TheLoaiPanel extends JPanel {
     private final TheLoaiDAO dao = new TheLoaiDAO();
     private final DefaultTableModel model = UI.tableModel("Mã", "Tên thể loại", "Mô tả");
@@ -46,15 +47,18 @@ public class TheLoaiPanel extends JPanel {
         refresh();
     }
 
+    // Tải lại dữ liệu
     public void refresh() {
         UI.safe(this, () -> { load(dao.getAll()); clearForm(); });
     }
 
+    // Đổ danh sách vào bảng
     private void load(List<TheLoai> ds) {
         model.setRowCount(0);
         for (TheLoai t : ds) model.addRow(new Object[]{t.getMaTheLoai(), t.getTenTheLoai(), t.getMoTa()});
     }
 
+    // Đưa dòng đang chọn lên form
     private void fillForm() {
         int r = table.getSelectedRow();
         if (r < 0) return;
@@ -64,17 +68,20 @@ public class TheLoaiPanel extends JPanel {
         txtMoTa.setText(moTa == null ? "" : moTa.toString());
     }
 
+    // Xóa trắng form
     private void clearForm() {
         txtMa.setText(""); txtTen.setText(""); txtMoTa.setText("");
         table.clearSelection();
     }
 
+    // Thêm mới
     private void them() throws Exception {
         if (!dao.insert(new TheLoai(0, txtTen.getText().trim(), txtMoTa.getText().trim()))) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
         UI.info(this, "Thêm thể loại thành công!");
         refresh();
     }
 
+    // Sửa
     private void sua() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một thể loại trong bảng.");
         if (!dao.update(new TheLoai(Integer.parseInt(txtMa.getText()), txtTen.getText().trim(), txtMoTa.getText().trim()))) throw new Exception("Không lưu được: không có dòng nào bị thay đổi.");
@@ -82,13 +89,14 @@ public class TheLoaiPanel extends JPanel {
         refresh();
     }
 
+    // Xóa
     private void xoa() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một thể loại trong bảng.");
         if (!UI.confirm(this, "Bạn có chắc muốn xóa thể loại này?")) return;
         try {
             if (!dao.delete(Integer.parseInt(txtMa.getText()))) throw new Exception("Bản ghi không còn tồn tại.");
         } catch (java.sql.SQLException ex) {
-            if (ex.getErrorCode() != 547) throw ex; // lỗi khác (mất kết nối...) thì báo nguyên văn
+            if (ex.getErrorCode() != 547) throw ex;
             throw new Exception("Không thể xóa: thể loại này đang có sách.");
         }
         refresh();

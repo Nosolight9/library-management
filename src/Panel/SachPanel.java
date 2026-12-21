@@ -11,6 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
+// Màn hình quản lý sách
 public class SachPanel extends JPanel {
     private final SachDAO dao = new SachDAO();
     private final TheLoaiDAO theLoaiDao = new TheLoaiDAO();
@@ -58,6 +59,7 @@ public class SachPanel extends JPanel {
         refresh();
     }
 
+    // Tải lại dữ liệu
     public void refresh() {
         UI.safe(this, () -> {
             cbTheLoai.removeAllItems();
@@ -67,12 +69,14 @@ public class SachPanel extends JPanel {
         });
     }
 
+    // Đổ danh sách vào bảng
     private void load(List<Sach> ds) {
         model.setRowCount(0);
         for (Sach s : ds) model.addRow(new Object[]{s.getMaSach(), s.getTenSach(), s.getTacGia(),
                 s.getNhaXuatBan(), s.getNamXuatBan(), s.getSoLuong(), s.getMaTheLoai()});
     }
 
+    // Đưa dòng đang chọn lên form
     private void fillForm() {
         int r = table.getSelectedRow();
         if (r < 0) return;
@@ -87,6 +91,7 @@ public class SachPanel extends JPanel {
             if (cbTheLoai.getItemAt(i).getMaTheLoai() == maTL) cbTheLoai.setSelectedIndex(i);
     }
 
+    // Xóa trắng form
     private void clearForm() {
         txtMa.setText(""); txtTen.setText(""); txtTacGia.setText("");
         txtNxb.setText(""); txtNam.setText(""); txtSoLuong.setText("");
@@ -94,17 +99,20 @@ public class SachPanel extends JPanel {
         table.clearSelection();
     }
 
+    // Lấy mã thể loại đang chọn
     private int maTheLoaiChon() throws Exception {
         TheLoai t = (TheLoai) cbTheLoai.getSelectedItem();
         if (t == null) throw new Exception("Chưa có thể loại nào. Hãy thêm thể loại trước.");
         return t.getMaTheLoai();
     }
 
+    // Đọc số nguyên từ ô nhập
     private int soNguyen(JTextField f, String ten) throws Exception {
         try { return Integer.parseInt(f.getText().trim()); }
         catch (NumberFormatException e) { throw new Exception(ten + " phải là số nguyên."); }
     }
 
+    // Thêm mới
     private void them() throws Exception {
         Sach s = new Sach(txtTen.getText(), txtTacGia.getText(), txtNxb.getText(),
                 soNguyen(txtNam, "Năm xuất bản"), soNguyen(txtSoLuong, "Số lượng"), maTheLoaiChon());
@@ -113,6 +121,7 @@ public class SachPanel extends JPanel {
         refresh();
     }
 
+    // Sửa
     private void sua() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một cuốn sách trong bảng.");
         Sach s = new Sach(Integer.parseInt(txtMa.getText()), txtTen.getText(), txtTacGia.getText(), txtNxb.getText(),
@@ -122,13 +131,14 @@ public class SachPanel extends JPanel {
         refresh();
     }
 
+    // Xóa
     private void xoa() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một cuốn sách trong bảng.");
         if (!UI.confirm(this, "Bạn có chắc muốn xóa cuốn sách này?")) return;
         try {
             if (!dao.delete(Integer.parseInt(txtMa.getText()))) throw new Exception("Bản ghi không còn tồn tại.");
         } catch (java.sql.SQLException ex) {
-            if (ex.getErrorCode() != 547) throw ex; // lỗi khác (mất kết nối...) thì báo nguyên văn
+            if (ex.getErrorCode() != 547) throw ex;
             throw new Exception("Không thể xóa: sách này đã có trong phiếu mượn.");
         }
         refresh();

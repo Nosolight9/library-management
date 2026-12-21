@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+// Màn hình quản lý độc giả
 public class DocGiaPanel extends JPanel {
     private final DocGiaDAO dao = new DocGiaDAO();
     private final DefaultTableModel model = UI.tableModel("Mã", "Họ tên", "Ngày sinh", "Giới tính", "Địa chỉ", "SĐT", "Email", "Ngày đăng ký");
@@ -50,16 +51,19 @@ public class DocGiaPanel extends JPanel {
         refresh();
     }
 
+    // Tải lại dữ liệu
     public void refresh() {
         UI.safe(this, () -> { load(dao.getAll()); clearForm(); });
     }
 
+    // Đổ danh sách vào bảng
     private void load(List<DocGia> ds) {
         model.setRowCount(0);
         for (DocGia d : ds) model.addRow(new Object[]{d.getMaDocGia(), d.getTenDocGia(), d.getNgaySinh(),
                 d.getGioiTinh(), d.getDiaChi(), d.getSoDienThoai(), d.getEmail(), d.getNgayDangKy()});
     }
 
+    // Đưa dòng đang chọn lên form
     private void fillForm() {
         int r = table.getSelectedRow();
         if (r < 0) return;
@@ -72,6 +76,7 @@ public class DocGiaPanel extends JPanel {
         txtEmail.setText(model.getValueAt(r, 6).toString());
     }
 
+    // Xóa trắng form
     private void clearForm() {
         txtMa.setText(""); txtTen.setText(""); txtNgaySinh.setText("");
         txtDiaChi.setText(""); txtSdt.setText(""); txtEmail.setText("");
@@ -79,11 +84,13 @@ public class DocGiaPanel extends JPanel {
         table.clearSelection();
     }
 
+    // Đọc ngày sinh từ ô nhập
     private LocalDate ngaySinh() throws Exception {
         try { return LocalDate.parse(txtNgaySinh.getText().trim()); }
         catch (DateTimeParseException e) { throw new Exception("Ngày sinh phải đúng dạng yyyy-MM-dd (ví dụ 2003-05-20)."); }
     }
 
+    // Thêm mới
     private void them() throws Exception {
         DocGia d = new DocGia(txtTen.getText(), ngaySinh(), (String) cbGioiTinh.getSelectedItem(),
                 txtDiaChi.getText(), txtSdt.getText(), txtEmail.getText());
@@ -92,6 +99,7 @@ public class DocGiaPanel extends JPanel {
         refresh();
     }
 
+    // Sửa
     private void sua() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một độc giả trong bảng.");
         DocGia d = dao.getById(Integer.parseInt(txtMa.getText()));
@@ -107,13 +115,14 @@ public class DocGiaPanel extends JPanel {
         refresh();
     }
 
+    // Xóa
     private void xoa() throws Exception {
         if (txtMa.getText().isEmpty()) throw new Exception("Hãy chọn một độc giả trong bảng.");
         if (!UI.confirm(this, "Bạn có chắc muốn xóa độc giả này?")) return;
         try {
             if (!dao.delete(Integer.parseInt(txtMa.getText()))) throw new Exception("Bản ghi không còn tồn tại.");
         } catch (java.sql.SQLException ex) {
-            if (ex.getErrorCode() != 547) throw ex; // lỗi khác (mất kết nối...) thì báo nguyên văn
+            if (ex.getErrorCode() != 547) throw ex;
             throw new Exception("Không thể xóa: độc giả này đã có phiếu mượn.");
         }
         refresh();

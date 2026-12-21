@@ -2,8 +2,9 @@ package model;
 
 import java.time.LocalDate;
 
+// Phiếu mượn sách
 public class PhieuMuon {
-    // Các hằng số trạng thái chuẩn
+    // Các trạng thái của phiếu
     public static final String TRANG_THAI_DANG_MUON = "Đang mượn";
     public static final String TRANG_THAI_QUA_HAN = "Quá hạn";
     public static final String TRANG_THAI_DA_TRA = "Đã trả";
@@ -14,6 +15,7 @@ public class PhieuMuon {
     private LocalDate hanTra;
     private String trangThai;
 
+    // Tạo phiếu mới
     public PhieuMuon(int maDocGia, LocalDate ngayMuon, LocalDate hanTra) {
         if (maDocGia <= 0) {
             throw new IllegalArgumentException("Mã độc giả phải lớn hơn 0.");
@@ -21,9 +23,10 @@ public class PhieuMuon {
         this.maDocGia = maDocGia;
         setNgayMuon(ngayMuon);
         setHanTraMoi(hanTra);
-        kiemTraTrangThai(true); 
+        kiemTraTrangThai(true);
     }
 
+    // Tạo từ dữ liệu CSDL
     public PhieuMuon(int maPhieuMuon, int maDocGia, LocalDate ngayMuon,
                      LocalDate hanTra, boolean conSachChuaTra) {
         if (maPhieuMuon <= 0) {
@@ -39,7 +42,6 @@ public class PhieuMuon {
         kiemTraTrangThai(conSachChuaTra);
     }
 
-    // --- GETTERS ---
     public int getMaPhieuMuon() {
         return this.maPhieuMuon;
     }
@@ -60,7 +62,6 @@ public class PhieuMuon {
         return this.trangThai;
     }
 
-    // --- SETTERS ---
     public void setNgayMuon(LocalDate ngayMuon) {
         if (ngayMuon == null) {
             throw new IllegalArgumentException("Ngày mượn không được để trống.");
@@ -72,6 +73,7 @@ public class PhieuMuon {
         this.ngayMuon = ngayMuon;
     }
 
+    // Hạn trả của phiếu mới, không được ở quá khứ
     public void setHanTraMoi(LocalDate hanTra) {
         setHanTraLichSu(hanTra);
         LocalDate today = LocalDate.now();
@@ -80,6 +82,7 @@ public class PhieuMuon {
         }
     }
 
+    // Hạn trả phải sau hoặc bằng ngày mượn
     public void setHanTraLichSu(LocalDate hanTra) {
         if (hanTra == null) {
             throw new IllegalArgumentException("Hạn trả không được để trống.");
@@ -100,6 +103,7 @@ public class PhieuMuon {
         this.trangThai = trangThai;
     }
 
+    // Tính lại trạng thái: Đã trả / Quá hạn / Đang mượn
     public String kiemTraTrangThai(boolean conSachChuaTra) {
         if (!conSachChuaTra) {
             setTrangThai(TRANG_THAI_DA_TRA);
@@ -111,6 +115,7 @@ public class PhieuMuon {
         return this.trangThai;
     }
 
+    // Cập nhật trạng thái sau khi trả sách
     public void capNhatKhiTraSach(boolean conSachChuaTra) {
         kiemTraTrangThai(conSachChuaTra);
     }

@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDate;
 
+// Một sách trong phiếu mượn
 public class ChiTietPhieuMuon {
     private int maPhieuMuon;
     private int maSach;
@@ -9,7 +10,7 @@ public class ChiTietPhieuMuon {
     private LocalDate ngayTra;
     private String ghiChu;
 
-
+    // Tạo mới (chưa trả)
     public ChiTietPhieuMuon(int maPhieuMuon, int maSach, int soLuong, String ghiChu) {
         if (maPhieuMuon <= 0) {
             throw new IllegalArgumentException("Mã phiếu mượn phải lớn hơn 0.");
@@ -24,6 +25,7 @@ public class ChiTietPhieuMuon {
         setGhiChu(ghiChu);
     }
 
+    // Tạo từ dữ liệu CSDL
     public ChiTietPhieuMuon(int maPhieuMuon, int maSach, int soLuong,
                             LocalDate ngayTra, String ghiChu) {
         if (maPhieuMuon <= 0) {
@@ -39,7 +41,6 @@ public class ChiTietPhieuMuon {
         setGhiChu(ghiChu);
     }
 
-    // --- GETTERS ---
     public int getMaPhieuMuon() {
         return this.maPhieuMuon;
     }
@@ -60,7 +61,6 @@ public class ChiTietPhieuMuon {
         return this.ghiChu;
     }
 
-    // --- SETTERS ---
     public void setSoLuong(int soLuong) {
         if (soLuong <= 0) {
             throw new IllegalArgumentException("Số lượng sách mượn phải lớn hơn 0.");
@@ -87,11 +87,12 @@ public class ChiTietPhieuMuon {
         this.ghiChu = cleanNote;
     }
 
-    /*---Phụ--- */
+    // Sách đã trả chưa
     public boolean isDaTra() {
         return this.ngayTra != null;
     }
 
+    // Đánh dấu trả sách hôm nay
     public void traSachHomNay() {
         if (isDaTra()) {
             throw new IllegalStateException("Sách này đã được trả trước đó vào ngày " + this.ngayTra + ".");

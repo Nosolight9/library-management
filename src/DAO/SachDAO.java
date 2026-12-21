@@ -1,6 +1,5 @@
 package DAO;
 
-
 import database.DBConnection;
 import model.Sach;
 
@@ -8,8 +7,10 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+// DAO của bảng Sach
 public class SachDAO {
 
+    // Đổi 1 dòng kết quả thành đối tượng Sach
     private Sach mapResultSetToSach(ResultSet rs) throws SQLException {
         int maSach = rs.getInt("MaSach");
         String tenSach = rs.getString("TenSach");
@@ -22,6 +23,7 @@ public class SachDAO {
         return new Sach(maSach, tenSach, tacGia, nhaXuatBan, namXuatBan, soLuong, maTheLoai);
     }
 
+    // Lấy tất cả sách
     public List<Sach> getAll() throws SQLException {
         List<Sach> danhSach = new ArrayList<>();
         String sql = "SELECT MaSach, TenSach, TacGia, NhaXuatBan, NamXuatBan, SoLuong, MaTheLoai FROM Sach";
@@ -37,7 +39,7 @@ public class SachDAO {
         return danhSach;
     }
 
-
+    // Lấy sách theo mã
     public Sach getById(int maSach) throws SQLException {
         String sql = "SELECT MaSach, TenSach, TacGia, NhaXuatBan, NamXuatBan, SoLuong, MaTheLoai FROM Sach WHERE MaSach = ?";
 
@@ -55,7 +57,7 @@ public class SachDAO {
         return null;
     }
 
-
+    // Thêm sách
     public boolean insert(Sach sach) throws SQLException {
         String sql = "INSERT INTO Sach (TenSach, TacGia, NhaXuatBan, NamXuatBan, SoLuong, MaTheLoai) VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -73,6 +75,7 @@ public class SachDAO {
         }
     }
 
+    // Sửa sách
     public boolean update(Sach sach) throws SQLException {
         String sql = "UPDATE Sach SET TenSach = ?, TacGia = ?, NhaXuatBan = ?, NamXuatBan = ?, SoLuong = ?, MaTheLoai = ? WHERE MaSach = ?";
 
@@ -91,6 +94,7 @@ public class SachDAO {
         }
     }
 
+    // Xóa sách
     public boolean delete(int maSach) throws SQLException {
         String sql = "DELETE FROM Sach WHERE MaSach = ?";
 
@@ -103,6 +107,7 @@ public class SachDAO {
         }
     }
 
+    // Tìm sách theo tên
     public List<Sach> searchByName(String tenSach) throws SQLException {
         if (tenSach == null) {
             throw new IllegalArgumentException("Tên sách tìm kiếm không được để trống.");

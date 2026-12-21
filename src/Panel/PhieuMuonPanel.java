@@ -20,14 +20,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.StringJoiner;
 
-/** Màn hình phiếu mượn: bảng trên = phiếu mượn, bảng dưới = chi tiết (sách) của phiếu đang chọn. */
+// Màn hình phiếu mượn: bảng trên là phiếu, bảng dưới là sách của phiếu đang chọn
 public class PhieuMuonPanel extends JPanel {
     private final PhieuMuonDAO pmDao = new PhieuMuonDAO();
     private final ChiTietPhieuMuonDAO ctDao = new ChiTietPhieuMuonDAO();
     private final DocGiaDAO dgDao = new DocGiaDAO();
     private final SachDAO sachDao = new SachDAO();
 
-    // Cột 0 của mỗi bảng luôn là mã (phiếu / sách) vì code bên dưới đọc giá trị từ cột 0
     private final DefaultTableModel pmModel = UI.tableModel(
             "Mã phiếu", "Mã độc giả", "Tên độc giả", "Sách mượn", "Ngày mượn", "Hạn trả", "Trạng thái");
     private final JTable pmTable = UI.table(pmModel);
@@ -35,7 +34,6 @@ public class PhieuMuonPanel extends JPanel {
             "Mã sách", "Tên sách", "Số lượng", "Ngày trả", "Ghi chú");
     private final JTable ctTable = UI.table(ctModel);
 
-    // Tra cứu nhanh mã -> tên (nạp lại mỗi lần refresh)
     private final Map<Integer, String> mapDocGia = new HashMap<>();
     private final Map<Integer, String> mapSach = new HashMap<>();
 
@@ -64,7 +62,6 @@ public class PhieuMuonPanel extends JPanel {
             }
         });
 
-        // ----- Phần trên: phiếu mượn -----
         JButton btnTao = new JButton("Tạo phiếu"), btnXoaPhieu = new JButton("Xóa phiếu"), btnTai = new JButton("Tải lại");
         JPanel formPM = new JPanel(new FlowLayout(FlowLayout.LEFT));
         formPM.add(new JLabel("Độc giả:")); formPM.add(cbDocGia);
@@ -76,7 +73,6 @@ public class PhieuMuonPanel extends JPanel {
         top.add(new JScrollPane(pmTable), BorderLayout.CENTER);
         top.add(formPM, BorderLayout.SOUTH);
 
-        // ----- Phần dưới: chi tiết phiếu -----
         JButton btnThemSach = new JButton("Thêm sách vào phiếu"), btnTra = new JButton("Trả sách (hôm nay)"),
                 btnXoaDong = new JButton("Xóa sách khỏi phiếu");
         JPanel formCT = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -95,7 +91,6 @@ public class PhieuMuonPanel extends JPanel {
         split.setResizeWeight(0.5);
         add(split, BorderLayout.CENTER);
 
-        // Chỉnh độ rộng cột cho dễ nhìn
         pmTable.getColumnModel().getColumn(0).setPreferredWidth(70);
         pmTable.getColumnModel().getColumn(1).setPreferredWidth(80);
         pmTable.getColumnModel().getColumn(2).setPreferredWidth(150);
@@ -103,7 +98,6 @@ public class PhieuMuonPanel extends JPanel {
         ctTable.getColumnModel().getColumn(0).setPreferredWidth(70);
         ctTable.getColumnModel().getColumn(1).setPreferredWidth(300);
 
-        //Chọn phiếu mượn ở bảng trên thì tải chi tiết xuống bảng dưới
         pmTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) UI.safe(this, this::loadChiTiet);
         });
@@ -119,9 +113,9 @@ public class PhieuMuonPanel extends JPanel {
         refresh();
     }
 
+    // Tải lại độc giả, sách và phiếu
     public void refresh() {
         UI.safe(this, () -> {
-            // Nhớ vị trí đang chọn để tải lại xong chọn lại, không bị nhảy về mục đầu
             int viTriDocGia = cbDocGia.getSelectedIndex();
             int viTriSach = cbSach.getSelectedIndex();
 
@@ -143,11 +137,11 @@ public class PhieuMuonPanel extends JPanel {
         });
     }
 
+    // Đổ danh sách phiếu vào bảng trên
     private void loadPhieu() throws Exception {
         pmModel.setRowCount(0);
         ctModel.setRowCount(0);
         for (PhieuMuon p : pmDao.getAll()) {
-            // Ghép tên các sách của phiếu
             StringJoiner sj = new StringJoiner(", ");
             for (ChiTietPhieuMuon c : ctDao.getByMaPhieuMuon(p.getMaPhieuMuon()))
                 sj.add(mapSach.getOrDefault(c.getMaSach(), "?") + " (x" + c.getSoLuong() + ")");
@@ -161,6 +155,7 @@ public class PhieuMuonPanel extends JPanel {
         }
     }
 
+    // Đổ sách của phiếu đang chọn vào bảng dưới
     private void loadChiTiet() throws Exception {
         ctModel.setRowCount(0);
         int r = pmTable.getSelectedRow();
@@ -172,24 +167,26 @@ public class PhieuMuonPanel extends JPanel {
                     c.getSoLuong(), c.getNgayTra(), c.getGhiChu()});
     }
 
+    // Lấy mã phiếu đang chọn
     private int maPhieuChon() throws Exception {
         int r = pmTable.getSelectedRow();
         if (r < 0) throw new Exception("Hãy chọn một phiếu mượn ở bảng trên.");
         return (int) pmModel.getValueAt(r, 0);
     }
 
+    // Đọc ngày từ ô nhập
     private LocalDate ngay(JTextField f, String ten) throws Exception {
         try { return LocalDate.parse(f.getText().trim()); }
         catch (DateTimeParseException e) { throw new Exception(ten + " phải đúng dạng yyyy-MM-dd."); }
     }
 
-    /** Tính lại trạng thái phiếu (Đang mượn / Quá hạn / Đã trả) rồi lưu vào CSDL. */
+    // Tính lại trạng thái phiếu và lưu vào CSDL
     private void capNhatTrangThai(int maPhieu) throws Exception {
         PhieuMuon p = pmDao.getById(maPhieu);
         if (p != null) pmDao.updateTrangThai(maPhieu, p.getTrangThai());
     }
 
-    /** Sau khi thay đổi chi tiết: cập nhật trạng thái, tải lại bảng, chọn lại phiếu cũ. */
+    // Cập nhật trạng thái, tải lại và chọn lại phiếu cũ
     private void taiLaiGiuChon(int maPhieu) throws Exception {
         capNhatTrangThai(maPhieu);
         loadPhieu();
@@ -197,6 +194,7 @@ public class PhieuMuonPanel extends JPanel {
             if ((int) pmModel.getValueAt(i, 0) == maPhieu) { pmTable.setRowSelectionInterval(i, i); break; }
     }
 
+    // Tạo phiếu mới
     private void taoPhieu() throws Exception {
         DocGia d = (DocGia) cbDocGia.getSelectedItem();
         if (d == null) throw new Exception("Chưa có độc giả nào.");
@@ -206,6 +204,7 @@ public class PhieuMuonPanel extends JPanel {
         loadPhieu();
     }
 
+    // Xóa phiếu và hoàn kho
     private void xoaPhieu() throws Exception {
         int ma = maPhieuChon();
         if (!UI.confirm(this, "Xóa phiếu " + ma + " và toàn bộ sách trong phiếu?")) return;
@@ -213,6 +212,7 @@ public class PhieuMuonPanel extends JPanel {
         loadPhieu();
     }
 
+    // Thêm sách vào phiếu
     private void themSach() throws Exception {
         int ma = maPhieuChon();
         Sach s = (Sach) cbSach.getSelectedItem();
@@ -223,12 +223,14 @@ public class PhieuMuonPanel extends JPanel {
         taiLaiGiuChon(ma);
     }
 
+    // Lấy mã sách đang chọn ở bảng dưới
     private int maSachChon() throws Exception {
         int r = ctTable.getSelectedRow();
         if (r < 0) throw new Exception("Hãy chọn một dòng sách ở bảng dưới.");
         return (int) ctModel.getValueAt(r, 0);
     }
 
+    // Trả sách hôm nay
     private void traSach() throws Exception {
         int ma = maPhieuChon();
         ChiTietPhieuMuon ct = ctDao.getById(ma, maSachChon());
@@ -238,6 +240,7 @@ public class PhieuMuonPanel extends JPanel {
         taiLaiGiuChon(ma);
     }
 
+    // Xóa sách khỏi phiếu
     private void xoaSach() throws Exception {
         int ma = maPhieuChon();
         int maSach = maSachChon();
